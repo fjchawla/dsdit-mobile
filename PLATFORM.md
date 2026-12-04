@@ -14,6 +14,7 @@ app with a **Compose Multiplatform** UI. Every mobile change request extends thi
 | iOS framework | `ComposeApp` (static), built by the Xcode Run Script phase with `./gradlew :composeApp:embedAndSignAppleFrameworkForXcode` |
 | App version | `0.1.0` (`shail.app.version` in `gradle.properties`; Xcode `APP_VERSION`) |
 | OIDC redirect URI | `ae.gov.rta.shail:/oauth2redirect` (already registered on `app-mobile` in `backend/keycloak/realm.json`) |
+| iOS icon | Loose PNGs in `iosApp/iosApp/AppIcon` (`CFBundleIcons`), placeholder mark. No asset catalog on purpose: this machine has the iOS 26.5 SDK but only the iOS 18.3 simulator runtime, and `actool` refuses to compile catalogs without a matching runtime. |
 | Minimum OS | Android 8.0 (API 26), target/compile API 36; iOS 15 |
 
 ## Modules
