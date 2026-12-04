@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder launcher mark (white "S" on RTA red) until the RTA brand asset is supplied. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M62,38c-2.6,-2.6 -6.4,-4 -10.6,-4c-7,0 -12.4,4 -12.4,10c0,6.2 5.2,8.4 11.2,10l2.4,0.6c4.2,1.1 6,2.2 6,4.6c0,2.6 -2.6,4.4 -6.6,4.4c-3.8,0 -7,-1.6 -9.2,-4.2l-4.6,4.4c3,3.6 8.2,5.8 13.8,5.8c8,0 13.6,-4.2 13.6,-10.8c0,-6 -4.4,-8.6 -11,-10.2l-2.4,-0.6c-4.4,-1.1 -5.8,-2 -5.8,-4.2c0,-2.2 2.2,-3.8 5.6,-3.8c2.8,0 5.2,1 6.8,2.8z" />
+</vector>

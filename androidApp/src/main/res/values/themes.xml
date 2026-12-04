@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Shail" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/shail_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="shail_background">#F5F6F8</color>
+    <color name="shail_primary">#E4002B</color>
+    <color name="shail_secondary">#1D1D1B</color>
+</resources>
