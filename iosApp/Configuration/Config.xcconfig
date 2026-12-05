@@ -1,0 +1,7 @@
+// iOS app identity. The BFF base URL and the OIDC issuer/client are build configuration in
+// ../gradle.properties (or SHAIL_* / APP_OIDC_ISSUER environment variables): the Run Script phase runs Gradle,
+// which bakes them into the ComposeApp framework. See PLATFORM.md.
+TEAM_ID=
+BUNDLE_ID=ae.gov.rta.shail
+APP_NAME=S'hail
+APP_VERSION=0.1.0
