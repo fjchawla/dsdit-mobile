@@ -111,4 +111,30 @@ class OidcAuthServiceTest {
         assertEquals("SC", initialsOf(null, null, "sit.customer"))
         assertEquals("?", initialsOf(null, null, ""))
     }
+
+    @Test
+    fun authorizationUrlCarriesUiLocalesForArabicLoginPages() {
+        val service = OidcAuthService(config, createHttpClient(engine), { _, _ -> "" }, pkceFactory = { pkce }, stateFactory = { "st4te" }, uiLocales = { "ar" })
+        val url = service.authorizationUrl("http://localhost:8180/realms/app/protocol/openid-connect/auth", pkce, "st4te")
+        assertEquals("ar", parseQueryString(url.substringAfter('?'))["ui_locales"])
+        val withoutLocale = service { _, _ -> "" }.authorizationUrl("http://localhost:8180/realms/app/protocol/openid-connect/auth", pkce, "st4te")
+        assertEquals(null, parseQueryString(withoutLocale.substringAfter('?'))["ui_locales"])
+    }
+
+    @Test
+    fun refreshUsesTheRefreshTokenGrantWithoutASecret() = runTest {
+        val service = service { _, _ -> "" }
+        val refreshed = service.refresh(Session("Ahmed", "Ahmed", "AM", "OLD", refreshToken = "RT0"))
+        assertEquals("AT", refreshed.accessToken)
+        val form = parseQueryString(tokenForm!!)
+        assertEquals("refresh_token", form["grant_type"])
+        assertEquals("RT0", form["refresh_token"])
+        assertEquals("app-mobile", form["client_id"])
+        assertEquals(null, form["client_secret"])
+    }
+
+    @Test
+    fun refreshWithoutRefreshTokenFails() = runTest {
+        assertFailsWith<AuthFailedException> { service { _, _ -> "" }.refresh(Session("A", "A", "A", "AT")) }
+    }
 }

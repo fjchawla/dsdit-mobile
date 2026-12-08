@@ -11,3 +11,4 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator 
 ```
 
 Run without the backend: `SHAIL_MOCK_BFF=true ./gradlew :androidApp:installDebug` (or set `shail.bff.mock=true` in `gradle.properties`).
+Mock account for the language sync (SHAIL-0010): `SHAIL_MOCK_PROFILE=saved-en` (or `none`, `token`, `saved-ar`, `fallback`, `save-error`).

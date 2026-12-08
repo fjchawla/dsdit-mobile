@@ -1,8 +1,11 @@
 package ae.gov.rta.shail.ui
 
 import ae.gov.rta.shail.di.AppContainer
+import ae.gov.rta.shail.presentation.AppScreen
 import ae.gov.rta.shail.presentation.AppTab
+import ae.gov.rta.shail.settings.LanguagePreference
 import ae.gov.rta.shail.settings.ThemePreference
+import ae.gov.rta.shail.ui.components.BackTopBar
 import ae.gov.rta.shail.ui.components.ShailBottomNav
 import ae.gov.rta.shail.ui.components.ShailTopBar
 import ae.gov.rta.shail.ui.i18n.LocalStrings
@@ -12,15 +15,23 @@ import ae.gov.rta.shail.ui.screens.AccountScreen
 import ae.gov.rta.shail.ui.screens.HomeActions
 import ae.gov.rta.shail.ui.screens.HomeScreen
 import ae.gov.rta.shail.ui.screens.JourneysScreen
+import ae.gov.rta.shail.ui.screens.LanguageActions
+import ae.gov.rta.shail.ui.screens.LanguageConflictSheet
+import ae.gov.rta.shail.ui.screens.LanguageScreen
 import ae.gov.rta.shail.ui.screens.ServicesScreen
+import ae.gov.rta.shail.ui.theme.DarkShailColors
+import ae.gov.rta.shail.ui.theme.ShailShapes
 import ae.gov.rta.shail.ui.theme.ShailTheme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -49,8 +60,10 @@ fun interface PlatformActions {
 fun ShailApp(container: AppContainer, platformActions: PlatformActions) {
     val appVm = container.appViewModel
     val homeVm = container.homeViewModel
+    val languageVm = container.languageViewModel
     val app by appVm.state.collectAsState()
     val home by homeVm.state.collectAsState()
+    val language by languageVm.state.collectAsState()
     LaunchedEffect(Unit) { homeVm.start() }
 
     val dark = when (app.theme) {
@@ -75,23 +88,64 @@ fun ShailApp(container: AppContainer, platformActions: PlatformActions) {
                 }
             }
 
+            // "Language changed to {language}" with Undo (UX SHAIL-0010 04). Worded in the new language.
+            LaunchedEffect(language.change) {
+                val change = language.change ?: return@LaunchedEffect
+                val copy = stringsFor(change.language)
+                snackbar.currentSnackbarData?.dismiss()
+                val result = snackbar.showSnackbar(
+                    message = copy.languageChanged(copy.languageName(change.language)),
+                    actionLabel = copy.undo,
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed) languageVm.undo(change) else languageVm.consumeChange(change)
+            }
+
             Scaffold(
                 topBar = {
-                    ShailTopBar(
-                        isDark = dark,
-                        initials = app.session?.initials,
-                        onToggleLanguage = appVm::toggleLanguage,
-                        onToggleTheme = { appVm.toggleTheme(currentlyDark = dark) },
-                        onAccount = { appVm.selectTab(AppTab.ACCOUNT) },
-                    )
+                    if (app.screen == AppScreen.LANGUAGE) {
+                        BackTopBar(strings.language, onBack = { appVm.back() })
+                    } else {
+                        ShailTopBar(
+                            isDark = dark,
+                            initials = app.session?.initials,
+                            // Behaves like choosing that language on the Language screen (apply, then save if signed in).
+                            onToggleLanguage = languageVm::toggle,
+                            onToggleTheme = { appVm.toggleTheme(currentlyDark = dark) },
+                            onAccount = { appVm.selectTab(AppTab.ACCOUNT) },
+                        )
+                    }
                 },
                 bottomBar = { ShailBottomNav(app.tab, appVm::selectTab) },
-                snackbarHost = { SnackbarHost(snackbar) },
+                snackbarHost = {
+                    // On the always-dark top-bar surface, so the action uses the dark-palette accent (AA on #1D1D1B).
+                    SnackbarHost(snackbar) { data ->
+                        Snackbar(
+                            data,
+                            shape = ShailShapes.small,
+                            containerColor = ShailTheme.colors.topBar,
+                            contentColor = ShailTheme.colors.onTopBar,
+                            actionColor = DarkShailColors.accent,
+                        )
+                    }
+                },
                 containerColor = ShailTheme.colors.background,
                 contentColor = ShailTheme.colors.text,
             ) { padding ->
                 Box(Modifier.fillMaxSize().padding(padding)) {
-                    when (app.tab) {
+                    if (app.screen == AppScreen.LANGUAGE) {
+                        LaunchedEffect(Unit) { languageVm.onScreenOpened() }
+                        LanguageScreen(
+                            state = language,
+                            signingIn = app.signingIn,
+                            actions = LanguageActions(
+                                onChoose = languageVm::choose,
+                                onRetry = languageVm::retry,
+                                onNotNow = languageVm::dismissError,
+                                onSignIn = appVm::signIn,
+                            ),
+                        )
+                    } else when (app.tab) {
                         AppTab.HOME -> HomeScreen(
                             state = home,
                             session = app.session,
@@ -115,16 +169,29 @@ fun ShailApp(container: AppContainer, platformActions: PlatformActions) {
                             session = app.session,
                             signingIn = app.signingIn,
                             theme = app.theme,
+                            languageValue = strings.languageRowValue(
+                                strings.languageName(language.language),
+                                language.preference == LanguagePreference.SYSTEM,
+                            ),
                             appVersion = app.appVersion,
                             actions = AccountActions(
                                 onSignIn = appVm::signIn,
                                 onSignOut = appVm::signOut,
-                                onToggleLanguage = appVm::toggleLanguage,
+                                onOpenLanguage = { appVm.openScreen(AppScreen.LANGUAGE) },
                                 onThemeSelected = appVm::setTheme,
                             ),
                         )
                     }
                 }
+            }
+
+            language.conflict?.let { conflict ->
+                LanguageConflictSheet(
+                    conflict = conflict,
+                    onKeepPhoneLanguage = languageVm::keepPhoneLanguage,
+                    onUseAccountLanguage = languageVm::useAccountLanguage,
+                    onAskLater = languageVm::askLater,
+                )
             }
         }
     }

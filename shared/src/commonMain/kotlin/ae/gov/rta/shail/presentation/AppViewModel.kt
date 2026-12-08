@@ -20,6 +20,9 @@ import kotlinx.coroutines.launch
 /** Bottom navigation destinations (UX: Home · Journeys · Services · Account). */
 enum class AppTab { HOME, JOURNEYS, SERVICES, ACCOUNT }
 
+/** Screens pushed over a tab (SHAIL-0010: Account › Language). Back, or choosing a tab, closes them. */
+enum class AppScreen(val parentTab: AppTab) { LANGUAGE(AppTab.ACCOUNT) }
+
 enum class SignInError { FAILED }
 
 data class AppUiState(
@@ -27,6 +30,7 @@ data class AppUiState(
     val language: AppLanguage = AppLanguage.EN,
     val theme: ThemePreference = ThemePreference.SYSTEM,
     val tab: AppTab = AppTab.HOME,
+    val screen: AppScreen? = null,
     val session: Session? = null,
     val signingIn: Boolean = false,
     val signInError: SignInError? = null,
@@ -49,6 +53,7 @@ class AppViewModel(
 
     private data class LocalState(
         val tab: AppTab = AppTab.HOME,
+        val screen: AppScreen? = null,
         val signingIn: Boolean = false,
         val signInError: SignInError? = null,
     )
@@ -59,6 +64,7 @@ class AppViewModel(
             language = lang,
             theme = theme,
             tab = l.tab,
+            screen = l.screen,
             session = session,
             signingIn = l.signingIn,
             signInError = l.signInError,
@@ -69,7 +75,17 @@ class AppViewModel(
         AppUiState(appVersion, settings.language.value, settings.theme.value, session = sessionStore.session.value),
     )
 
-    fun selectTab(tab: AppTab) = local.update { it.copy(tab = tab) }
+    fun selectTab(tab: AppTab) = local.update { it.copy(tab = tab, screen = null) }
+
+    /** Opens a screen over its tab (Account › Language). */
+    fun openScreen(screen: AppScreen) = local.update { it.copy(tab = screen.parentTab, screen = screen) }
+
+    /** Back arrow or the system back: closes the open screen. @return false when there was none (leave the app). */
+    fun back(): Boolean {
+        if (local.value.screen == null) return false
+        local.update { it.copy(screen = null) }
+        return true
+    }
 
     fun setLanguage(language: AppLanguage) = settings.setLanguage(language)
 
@@ -87,7 +103,7 @@ class AppViewModel(
             try {
                 val session = auth.signIn()
                 sessionStore.set(session)
-                local.update { it.copy(signingIn = false, tab = AppTab.HOME) }
+                local.update { it.copy(signingIn = false, tab = AppTab.HOME, screen = null) }
             } catch (e: AuthCancelledException) {
                 local.update { it.copy(signingIn = false) }
             } catch (e: CancellationException) {
@@ -105,5 +121,22 @@ class AppViewModel(
         val session = sessionStore.session.value ?: return
         sessionStore.set(null)
         scope.launch { runCatching { auth.signOut(session) } }
+    }
+
+    /**
+     * Called when the BFF answers 401: refreshes the tokens once. If that fails the customer is signed out.
+     * @return true when the request can be retried with the new access token.
+     */
+    suspend fun refreshSession(): Boolean {
+        val session = sessionStore.session.value ?: return false
+        return try {
+            sessionStore.set(auth.refresh(session))
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            signOut()
+            false
+        }
     }
 }

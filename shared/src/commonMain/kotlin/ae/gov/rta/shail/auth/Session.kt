@@ -25,6 +25,12 @@ fun interface AuthBrowser {
 interface AuthService {
     suspend fun signIn(): Session
     suspend fun signOut(session: Session)
+
+    /**
+     * Gets fresh tokens with the session's refresh token (a BFF 401 is retried once after this).
+     * @throws AuthFailedException when the session cannot be refreshed; the caller then signs out.
+     */
+    suspend fun refresh(session: Session): Session = throw AuthFailedException("Refresh not supported")
 }
 
 internal fun initialsOf(givenName: String?, familyName: String?, fallback: String): String {

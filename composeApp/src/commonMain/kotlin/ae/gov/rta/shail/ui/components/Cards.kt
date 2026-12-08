@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,6 +67,10 @@ fun ShailBanner(
     title: String? = null,
     onDismiss: (() -> Unit)? = null,
     announce: Boolean = false,
+    /** Errors that need attention are announced assertively (`role=alert`); others politely. */
+    assertive: Boolean = false,
+    /** Optional buttons under the text (UX SHAIL-0010 06: Try again / Not now). */
+    actions: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val colors = ShailTheme.colors
     val s = LocalStrings.current
@@ -77,7 +82,13 @@ fun ShailBanner(
     }
     Surface(
         modifier = modifier.fillMaxWidth()
-            .then(if (announce) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier),
+            .then(
+                when {
+                    assertive -> Modifier.semantics { liveRegion = LiveRegionMode.Assertive }
+                    announce -> Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    else -> Modifier
+                },
+            ),
         shape = ShailShapes.card,
         color = colors.surface,
         shadowElevation = if (colors.isDark) 0.dp else 1.dp,
@@ -93,6 +104,14 @@ fun ShailBanner(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     if (title != null) Text(title, style = ShailTheme.type.titleMedium, color = colors.text)
                     Text(body, style = ShailTheme.type.body, color = if (title != null) colors.textMuted else colors.text)
+                    if (actions != null) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(top = ShailDimens.spaceSm),
+                            horizontalArrangement = Arrangement.spacedBy(ShailDimens.spaceSm),
+                            verticalAlignment = Alignment.CenterVertically,
+                            content = actions,
+                        )
+                    }
                 }
                 if (onDismiss != null) {
                     ShailIconButton(Icons.Outlined.Close, s.dismissNotice, onDismiss, tint = colors.textMuted)

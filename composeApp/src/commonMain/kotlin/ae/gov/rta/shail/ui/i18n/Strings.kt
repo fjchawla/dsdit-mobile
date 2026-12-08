@@ -96,6 +96,41 @@ data class Strings(
     // Journeys tab (placeholder; UX open question 5)
     val journeysSoonTitle: String,
     val journeysSoonBody: String,
+    // Account › Language (SHAIL-0010)
+    val preferences: String,
+    val signedInWithUaePass: String,
+    val back: String,
+    /** A language's name in the UI language ("Arabic" / "العربية"). */
+    val languageName: (AppLanguage) -> String,
+    val languageRowValue: (language: String, followsDevice: Boolean) -> String,
+    val languageIntro: String,
+    val languageDevice: String,
+    val languageDeviceSub: (String) -> String,
+    val recommended: String,
+    val selected: String,
+    val saving: String,
+    val savedTitle: String,
+    val savedBody: (String) -> String,
+    val languageChanged: (String) -> String,
+    val undo: String,
+    val saveErrorTitle: String,
+    val saveErrorBody: (String) -> String,
+    val saveOfflineBody: String,
+    val notNow: String,
+    val onThisPhone: String,
+    val syncInfo: String,
+    val lastSaved: (String) -> String,
+    val lastSavedWithLanguage: (date: String, language: String) -> String,
+    val checkingAccount: String,
+    val deviceOnlyTitle: String,
+    val deviceOnlyBody: String,
+    val conflictTitle: String,
+    val conflictBody: (phone: String, account: String) -> String,
+    val conflictUseHere: String,
+    val conflictUseAccount: String,
+    val continueLabel: String,
+    val askLater: String,
+    val conflictCaption: String,
 )
 
 val EnglishStrings = Strings(
@@ -181,6 +216,39 @@ val EnglishStrings = Strings(
     about = "About S'hail",
     journeysSoonTitle = "Journey planning is coming soon",
     journeysSoonBody = "S'hail is being built. Journey planning arrives first.",
+    preferences = "Preferences",
+    signedInWithUaePass = "Signed in with UAE PASS",
+    back = "Back",
+    languageName = { if (it == AppLanguage.AR) "Arabic" else "English" },
+    languageRowValue = { lang, device -> if (device) "$lang · Device language" else lang },
+    languageIntro = "Choose the language for S'hail. Arabic shows the app right to left.",
+    languageDevice = "Device language",
+    languageDeviceSub = { "Follows your phone: $it" },
+    recommended = "Recommended",
+    selected = "Selected",
+    saving = "Saving…",
+    savedTitle = "Saved to your account",
+    savedBody = { "We'll use $it on your other devices when you sign in." },
+    languageChanged = { "Language changed to $it" },
+    undo = "Undo",
+    saveErrorTitle = "We couldn't save this to your account",
+    saveErrorBody = { "S'hail is in $it on this phone. Your other devices will keep their language until we can save it." },
+    saveOfflineBody = "You're offline. We'll save it when you're back online.",
+    notNow = "Not now",
+    onThisPhone = "On this phone",
+    syncInfo = "Signed in? We save your choice to your account so S'hail uses it on your other devices.",
+    lastSaved = { "Last saved to your account: $it" },
+    lastSavedWithLanguage = { date, lang -> "Last saved to your account: $date ($lang)" },
+    checkingAccount = "Checking your account preferences…",
+    deviceOnlyTitle = "Your language is saved on this phone only",
+    deviceOnlyBody = "Sign in to save your language to your account and use it on your other devices.",
+    conflictTitle = "Which language do you prefer?",
+    conflictBody = { phone, account -> "Your phone uses $phone, and your account is saved in $account from another device." },
+    conflictUseHere = "Use it here and save it to my account",
+    conflictUseAccount = "Use my account's language",
+    continueLabel = "Continue",
+    askLater = "Ask me later",
+    conflictCaption = "You can change the language at any time in Account › Language.",
 )
 
 val ArabicStrings = Strings(
@@ -266,6 +334,39 @@ val ArabicStrings = Strings(
     about = "عن سهيل",
     journeysSoonTitle = "تخطيط الرحلات قريبًا",
     journeysSoonBody = "نعمل على بناء سهيل. تخطيط الرحلات أولاً.",
+    preferences = "التفضيلات",
+    signedInWithUaePass = "تم تسجيل الدخول عبر الهوية الرقمية (\u2066UAE PASS\u2069)",
+    back = "رجوع",
+    languageName = { if (it == AppLanguage.AR) "العربية" else "الإنجليزية" },
+    languageRowValue = { lang, device -> if (device) "$lang · لغة الجهاز" else lang },
+    languageIntro = "اختر لغة تطبيق سهيل. تظهر العربية من اليمين إلى اليسار.",
+    languageDevice = "لغة الجهاز",
+    languageDeviceSub = { "تتبع لغة هاتفك: $it" },
+    recommended = "مُوصى به",
+    selected = "محدد",
+    saving = "جارٍ الحفظ…",
+    savedTitle = "تم الحفظ في حسابك",
+    savedBody = { "سنستخدم $it على أجهزتك الأخرى عند تسجيل الدخول." },
+    languageChanged = { "تم تغيير اللغة إلى $it" },
+    undo = "تراجع",
+    saveErrorTitle = "تعذّر حفظ اللغة في حسابك",
+    saveErrorBody = { "سهيل باللغة $it على هذا الهاتف. ستحتفظ أجهزتك الأخرى بلغتها إلى أن نتمكن من حفظها." },
+    saveOfflineBody = "أنت غير متصل. سنحفظها عند عودة الاتصال.",
+    notNow = "ليس الآن",
+    onThisPhone = "على هذا الهاتف",
+    syncInfo = "هل سجّلت الدخول؟ نحفظ اختيارك في حسابك ليستخدمه سهيل على أجهزتك الأخرى.",
+    lastSaved = { "آخر حفظ في حسابك: $it" },
+    lastSavedWithLanguage = { date, lang -> "آخر حفظ في حسابك: $date ($lang)" },
+    checkingAccount = "جارٍ التحقق من تفضيلات حسابك…",
+    deviceOnlyTitle = "اللغة محفوظة على هذا الهاتف فقط",
+    deviceOnlyBody = "سجّل الدخول لحفظ لغتك في حسابك واستخدامها على أجهزتك الأخرى.",
+    conflictTitle = "أي لغة تفضّل؟",
+    conflictBody = { phone, account -> "هاتفك يستخدم $phone، وحسابك محفوظ باللغة $account من جهاز آخر." },
+    conflictUseHere = "استخدمها هنا واحفظها في حسابي",
+    conflictUseAccount = "استخدم لغة حسابي",
+    continueLabel = "متابعة",
+    askLater = "اسألني لاحقًا",
+    conflictCaption = "يمكنك تغيير اللغة في أي وقت من حسابي ‹ اللغة.",
 )
 
 fun stringsFor(language: AppLanguage): Strings = when (language) {
@@ -274,3 +375,15 @@ fun stringsFor(language: AppLanguage): Strings = when (language) {
 }
 
 val LocalStrings = staticCompositionLocalOf { EnglishStrings }
+
+/** Endonyms for the language picker: each language is labelled in its own language (UX SHAIL-0010). */
+fun endonym(language: AppLanguage): String = when (language) {
+    AppLanguage.EN -> "English"
+    AppLanguage.AR -> "العربية"
+}
+
+/**
+ * Wraps text in a left-to-right isolate (U+2066 … U+2069), so codes, references, dates and Latin brand names
+ * keep their order inside Arabic text (UX SHAIL-0010 screen 09).
+ */
+fun ltr(text: String): String = "\u2066$text\u2069"
