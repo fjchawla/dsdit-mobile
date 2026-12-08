@@ -121,7 +121,8 @@ fun LanguageScreen(state: LanguageUiState, signingIn: Boolean, actions: Language
         val savedAt = saved?.updatedAt?.let { formatDateTime(it, state.language.tag) }
         if (state.signedIn && saved != null && savedAt != null && state.sync != AccountSync.CHECKING) {
             Text(
-                if (state.sync == AccountSync.FAILED) s.lastSavedWithLanguage(ltr(savedAt), s.languageName(saved.language)) else s.lastSaved(ltr(savedAt)),
+                // No LTR isolate: the date is formatted in the UI language (Arabic month names read right to left).
+                if (state.sync == AccountSync.FAILED) s.lastSavedWithLanguage(savedAt, s.languageName(saved.language)) else s.lastSaved(savedAt),
                 style = ShailTheme.type.caption,
                 color = c.textMuted,
             )

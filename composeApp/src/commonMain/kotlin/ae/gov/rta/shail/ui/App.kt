@@ -19,12 +19,15 @@ import ae.gov.rta.shail.ui.screens.LanguageActions
 import ae.gov.rta.shail.ui.screens.LanguageConflictSheet
 import ae.gov.rta.shail.ui.screens.LanguageScreen
 import ae.gov.rta.shail.ui.screens.ServicesScreen
+import ae.gov.rta.shail.ui.theme.DarkShailColors
+import ae.gov.rta.shail.ui.theme.ShailShapes
 import ae.gov.rta.shail.ui.theme.ShailTheme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -114,7 +117,18 @@ fun ShailApp(container: AppContainer, platformActions: PlatformActions) {
                     }
                 },
                 bottomBar = { ShailBottomNav(app.tab, appVm::selectTab) },
-                snackbarHost = { SnackbarHost(snackbar) },
+                snackbarHost = {
+                    // On the always-dark top-bar surface, so the action uses the dark-palette accent (AA on #1D1D1B).
+                    SnackbarHost(snackbar) { data ->
+                        Snackbar(
+                            data,
+                            shape = ShailShapes.small,
+                            containerColor = ShailTheme.colors.topBar,
+                            contentColor = ShailTheme.colors.onTopBar,
+                            actionColor = DarkShailColors.accent,
+                        )
+                    }
+                },
                 containerColor = ShailTheme.colors.background,
                 contentColor = ShailTheme.colors.text,
             ) { padding ->
