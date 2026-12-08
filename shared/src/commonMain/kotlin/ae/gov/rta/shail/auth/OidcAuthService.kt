@@ -41,6 +41,8 @@ class OidcAuthService(
     private val browser: AuthBrowser,
     private val pkceFactory: () -> Pkce = { Pkce.generate() },
     private val stateFactory: () -> String = { Pkce.base64Url(ae.gov.rta.shail.platform.secureRandomBytes(16)) },
+    /** The app language (`en`/`ar`), sent as `ui_locales` so Keycloak shows its pages in it (SHAIL-0010). */
+    private val uiLocales: () -> String? = { null },
 ) : AuthService {
     private val json = Json { ignoreUnknownKeys = true }
     private var discovery: OidcDiscovery? = null
@@ -66,6 +68,7 @@ class OidcAuthService(
             parameters.append("state", state)
             parameters.append("code_challenge", pkce.challenge)
             parameters.append("code_challenge_method", pkce.method)
+            uiLocales()?.takeIf { it.isNotBlank() }?.let { parameters.append("ui_locales", it) }
         }.buildString()
 
     override suspend fun signIn(): Session {
@@ -100,6 +103,29 @@ class OidcAuthService(
         if (!response.status.isSuccess()) throw AuthFailedException("Token request failed: HTTP ${response.status.value}")
         val tokens = json.decodeFromString(TokenResponse.serializer(), response.bodyAsText())
         return sessionFrom(tokens)
+    }
+
+    /** Refresh token grant (public client, no secret). Keeps the old refresh token if Keycloak does not rotate it. */
+    override suspend fun refresh(session: Session): Session {
+        val refresh = session.refreshToken ?: throw AuthFailedException("No refresh token")
+        val endpoints = discover()
+        val response = try {
+            httpClient.submitForm(
+                url = endpoints.tokenEndpoint,
+                formParameters = parameters {
+                    append("grant_type", "refresh_token")
+                    append("refresh_token", refresh)
+                    append("client_id", config.clientId)
+                },
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            throw AuthFailedException("Refresh failed", e)
+        }
+        if (!response.status.isSuccess()) throw AuthFailedException("Refresh failed: HTTP ${response.status.value}")
+        val tokens = json.decodeFromString(TokenResponse.serializer(), response.bodyAsText())
+        return sessionFrom(tokens).let { if (it.refreshToken == null) it.copy(refreshToken = refresh) else it }
     }
 
     override suspend fun signOut(session: Session) {
@@ -161,4 +187,6 @@ class MockAuthService(private val latencyMs: Long = 400) : AuthService {
     }
 
     override suspend fun signOut(session: Session) = Unit
+
+    override suspend fun refresh(session: Session): Session = session
 }

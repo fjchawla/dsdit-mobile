@@ -27,7 +27,7 @@ data class Health(
     val components: List<ComponentHealth> = emptyList(),
 )
 
-/** RFC 9457 `Problem` with the S'hail extensions `code` and `correlationId`. */
+/** RFC 9457 `Problem` with the S'hail extensions `code`, `correlationId`, `requestId` and `reference`. */
 @Serializable
 data class Problem(
     val type: String? = null,
@@ -37,4 +37,6 @@ data class Problem(
     val instance: String? = null,
     val code: String? = null,
     val correlationId: String? = null,
+    val requestId: String? = null,
+    val reference: String? = null,
 )

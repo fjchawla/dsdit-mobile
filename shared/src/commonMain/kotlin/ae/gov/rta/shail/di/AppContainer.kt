@@ -14,6 +14,7 @@ import ae.gov.rta.shail.platform.NetworkMonitor
 import ae.gov.rta.shail.platform.appPlatform
 import ae.gov.rta.shail.presentation.AppViewModel
 import ae.gov.rta.shail.presentation.HomeViewModel
+import ae.gov.rta.shail.presentation.LanguageViewModel
 import ae.gov.rta.shail.settings.PreferencesStore
 import ae.gov.rta.shail.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -37,13 +38,14 @@ class AppContainer(
     val sessionStore = SessionStore()
 
     private val bffHttpClient = createHttpClient(
-        if (config.useMockBff) MockBff.engine({ config.mockScenario }) else platformHttpEngine(),
+        if (config.useMockBff) MockBff.engine({ config.mockScenario }, profile = { config.mockProfile }) else platformHttpEngine(),
     )
 
     private val authService: AuthService = if (config.useMockBff) {
         MockAuthService()
     } else {
-        OidcAuthService(config.oidc, createHttpClient(platformHttpEngine()), authBrowser)
+        // ui_locales: Keycloak shows its sign-in pages in the app language (realm i18n en/ar, SHAIL-0004).
+        OidcAuthService(config.oidc, createHttpClient(platformHttpEngine()), authBrowser, uiLocales = { settings.language.value.tag })
     }
 
     val bffClient = BffClient(
@@ -57,4 +59,13 @@ class AppContainer(
 
     val appViewModel = AppViewModel(scope, settings, sessionStore, authService, config.appVersion)
     val homeViewModel = HomeViewModel(scope, bffClient, networkMonitor)
+    val languageViewModel = LanguageViewModel(
+        scope = scope,
+        settings = settings,
+        sessionStore = sessionStore,
+        profile = bffClient,
+        networkMonitor = networkMonitor,
+        refreshSession = appViewModel::refreshSession,
+        signOut = appViewModel::signOut,
+    )
 }

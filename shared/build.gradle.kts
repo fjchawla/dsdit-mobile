@@ -20,6 +20,7 @@ val shailConfig = mapOf(
     "BFF_BASE_URL" to cfg("shail.bff.baseUrl", "SHAIL_BFF_BASE_URL"),
     "MOCK_BFF" to cfg("shail.bff.mock", "SHAIL_MOCK_BFF"),
     "MOCK_SCENARIO" to cfg("shail.bff.mockScenario", "SHAIL_MOCK_SCENARIO"),
+    "MOCK_PROFILE" to cfg("shail.bff.mockProfile", "SHAIL_MOCK_PROFILE"),
     "OIDC_ISSUER" to cfg("shail.oidc.issuer", "APP_OIDC_ISSUER"),
     "OIDC_REALM" to cfg("shail.oidc.realm", "APP_KC_REALM"),
     "OIDC_CLIENT_ID" to cfg("shail.oidc.clientId", "SHAIL_OIDC_CLIENT_ID"),

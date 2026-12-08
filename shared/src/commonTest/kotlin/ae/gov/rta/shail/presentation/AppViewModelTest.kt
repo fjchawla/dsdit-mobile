@@ -27,9 +27,10 @@ import kotlin.test.assertTrue
 class AppViewModelTest {
     private val ahmed = Session("Ahmed Al Mansoori", "Ahmed", "AM", "token")
 
-    private class FakeAuth(var outcome: suspend () -> Session) : AuthService {
+    private class FakeAuth(var refreshOutcome: (Session) -> Session = { throw AuthFailedException("expired") }, var outcome: suspend () -> Session) : AuthService {
         var signIns = 0
         var signOuts = 0
+        override suspend fun refresh(session: Session): Session = refreshOutcome(session)
         override suspend fun signIn(): Session {
             signIns++
             delay(100)
@@ -163,6 +164,61 @@ class AppViewModelTest {
         vm.signOut()
         advanceUntilIdle()
         assertNull(vm.state.value.session)
+        assertNull(sessions.accessToken())
+        assertEquals(1, auth.signOuts)
+    }
+
+    @Test
+    fun languageScreenOpensOverAccountAndBackClosesIt() = runTest {
+        val vm = vm()
+        vm.openScreen(AppScreen.LANGUAGE)
+        runCurrent()
+        assertEquals(AppScreen.LANGUAGE, vm.state.value.screen)
+        assertEquals(AppTab.ACCOUNT, vm.state.value.tab)
+        assertTrue(vm.back())
+        runCurrent()
+        assertNull(vm.state.value.screen)
+        assertEquals(AppTab.ACCOUNT, vm.state.value.tab)
+        assertFalse(vm.back())
+    }
+
+    @Test
+    fun choosingATabClosesTheOpenScreen() = runTest {
+        val vm = vm()
+        vm.openScreen(AppScreen.LANGUAGE)
+        vm.selectTab(AppTab.HOME)
+        runCurrent()
+        assertNull(vm.state.value.screen)
+        assertEquals(AppTab.HOME, vm.state.value.tab)
+    }
+
+    @Test
+    fun signInFromTheLanguageScreenReturnsHome() = runTest {
+        val vm = vm()
+        vm.openScreen(AppScreen.LANGUAGE)
+        vm.signIn()
+        advanceUntilIdle()
+        assertNull(vm.state.value.screen)
+        assertEquals(AppTab.HOME, vm.state.value.tab)
+    }
+
+    @Test
+    fun refreshSessionReplacesTheTokens() = runTest {
+        val vm = vm(FakeAuth(refreshOutcome = { it.copy(accessToken = "fresh") }) { ahmed })
+        vm.signIn()
+        advanceUntilIdle()
+        assertTrue(vm.refreshSession())
+        assertEquals("fresh", sessions.accessToken())
+    }
+
+    @Test
+    fun failedRefreshSignsOut() = runTest {
+        val auth = FakeAuth { ahmed }
+        val vm = vm(auth)
+        vm.signIn()
+        advanceUntilIdle()
+        assertFalse(vm.refreshSession())
+        advanceUntilIdle()
         assertNull(sessions.accessToken())
         assertEquals(1, auth.signOuts)
     }

@@ -1,6 +1,7 @@
 package ae.gov.rta.shail.config
 
 import ae.gov.rta.shail.auth.OidcConfig
+import ae.gov.rta.shail.network.MockProfile
 import ae.gov.rta.shail.network.MockScenario
 
 /**
@@ -13,6 +14,7 @@ data class AppConfig(
     val useMockBff: Boolean,
     val mockScenario: MockScenario,
     val oidc: OidcConfig,
+    val mockProfile: MockProfile = MockProfile.NONE,
 ) {
     companion object {
         fun fromBuild(): AppConfig = AppConfig(
@@ -20,6 +22,7 @@ data class AppConfig(
             bffBaseUrl = ShailBuildConfig.BFF_BASE_URL.trimEnd('/'),
             useMockBff = ShailBuildConfig.MOCK_BFF,
             mockScenario = MockScenario.fromKey(ShailBuildConfig.MOCK_SCENARIO),
+            mockProfile = MockProfile.fromKey(ShailBuildConfig.MOCK_PROFILE),
             oidc = OidcConfig(
                 issuer = ShailBuildConfig.OIDC_ISSUER.trimEnd('/'),
                 realm = ShailBuildConfig.OIDC_REALM,
