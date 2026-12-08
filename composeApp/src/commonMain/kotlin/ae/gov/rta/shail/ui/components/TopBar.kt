@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Person
@@ -115,6 +116,33 @@ fun ShailTopBar(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Top bar of a screen pushed over a tab (Account › Language): back arrow (mirrors in RTL) and the screen title.
+ * Same dark surface as [ShailTopBar], so the status bar icons stay light.
+ */
+@Composable
+fun BackTopBar(title: String, onBack: () -> Unit) {
+    val s = LocalStrings.current
+    val colors = ShailTheme.colors
+    Box(Modifier.fillMaxWidth().background(colors.topBar).windowInsetsPadding(WindowInsets.statusBars)) {
+        Row(
+            Modifier.fillMaxWidth().height(ShailDimens.topBarHeight).padding(start = 4.dp, end = ShailDimens.margin),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ShailIconButton(Icons.AutoMirrored.Outlined.ArrowBack, s.back, onBack, tint = colors.onTopBar)
+            Spacer(Modifier.width(4.dp))
+            Text(
+                title,
+                style = ShailTheme.type.title,
+                color = colors.onTopBar,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() },
+            )
         }
     }
 }

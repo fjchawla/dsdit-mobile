@@ -32,7 +32,7 @@ import androidx.compose.material.icons.outlined.AccessibilityNew
 import androidx.compose.material.icons.outlined.Contrast
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -48,22 +48,29 @@ import androidx.compose.ui.unit.dp
 data class AccountActions(
     val onSignIn: () -> Unit,
     val onSignOut: () -> Unit,
-    val onToggleLanguage: () -> Unit,
+    /** Opens Account › Language (SHAIL-0010). */
+    val onOpenLanguage: () -> Unit,
     val onThemeSelected: (ThemePreference) -> Unit,
 )
 
-/** Screen 07: Account tab. Signed out shows the empty state; settings are always available. */
+/**
+ * Account tab (SHAIL-0007 screen 07; SHAIL-0010 screens 01/02). Signed out shows the empty state; preferences are
+ * always available. The Language row comes first and shows the language in use and its source, e.g.
+ * "English · Device language" ([languageValue]).
+ */
 @Composable
 fun AccountScreen(
     session: Session?,
     signingIn: Boolean,
     theme: ThemePreference,
+    languageValue: String,
     appVersion: String,
     actions: AccountActions,
 ) {
     val s = LocalStrings.current
     val c = ShailTheme.colors
     ScreenColumn {
+        Text(s.tabAccount, style = ShailTheme.type.headline, color = c.text, modifier = Modifier.semantics { heading() })
         if (session == null) {
             ShailCard {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(ShailDimens.spaceMd)) {
@@ -87,7 +94,7 @@ fun AccountScreen(
                     Spacer(Modifier.width(ShailDimens.spaceMd))
                     Column {
                         Text(session.displayName, style = ShailTheme.type.title, color = c.text)
-                        Text(s.signedInAs, style = ShailTheme.type.caption, color = c.textMuted)
+                        Text(s.signedInWithUaePass, style = ShailTheme.type.caption, color = c.textMuted)
                     }
                 }
                 TonalButton(s.signOut, actions.onSignOut, icon = Icons.AutoMirrored.Outlined.Logout)
@@ -95,14 +102,14 @@ fun AccountScreen(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(ShailDimens.spaceSm)) {
-            SectionHeading(s.settings)
+            SectionHeading(s.preferences)
             SettingsCard {
                 SettingsRow(
-                    icon = Icons.Outlined.Language,
+                    icon = Icons.Outlined.Translate,
                     label = s.language,
-                    value = s.languageValue,
-                    onClick = actions.onToggleLanguage,
-                    accessibilityLabel = "${s.language}, ${s.languageValue}. ${s.languageSwitchA11y}",
+                    value = languageValue,
+                    onClick = actions.onOpenLanguage,
+                    accessibilityLabel = "${s.language}, $languageValue",
                 )
                 SettingsDivider()
                 Column(Modifier.padding(bottom = ShailDimens.spaceMd)) {

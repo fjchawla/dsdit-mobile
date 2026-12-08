@@ -21,10 +21,14 @@ private val container: AppContainer by lazy {
 
 /** Entry point used by iosApp/iosApp/ContentView.swift. */
 @Suppress("FunctionName", "unused")
-fun MainViewController(): UIViewController = ComposeUIViewController {
-    ShailApp(container) {
-        NSURL.URLWithString(UIApplicationOpenSettingsURLString)?.let {
-            UIApplication.sharedApplication.openURL(it, options = emptyMap<Any?, Any>(), completionHandler = null)
+fun MainViewController(): UIViewController {
+    // iOS restarts the app when the device or per-app language changes; re-read it whenever the view is created.
+    container.settings.updateDeviceLanguage(iosDeviceLanguageTag())
+    return ComposeUIViewController {
+        ShailApp(container) {
+            NSURL.URLWithString(UIApplicationOpenSettingsURLString)?.let {
+                UIApplication.sharedApplication.openURL(it, options = emptyMap<Any?, Any>(), completionHandler = null)
+            }
         }
     }
 }
